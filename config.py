@@ -1,0 +1,24 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# Telegram Bot
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+WEBAPP_URL = os.getenv("WEBAPP_URL", "https://your-domain.com")
+
+# Redis
+REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
+REDIS_PORT = int(os.getenv("REDIS_PORT", 6379))
+REDIS_DB = int(os.getenv("REDIS_DB", 0))
+REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", None)
+
+# Location Settings
+LOCATION_EXPIRY = 28800  # 8 soat (sekundlarda)
+LOCATION_UPDATE_RADIUS = 50  # metrda (50m dan kam harakatda yangilanmaydi)
+
+# Geofencing
+GEOFENCE_RADIUS = 100  # metrda
+
+# Admin
+ADMIN_IDS = [int(id) for id in os.getenv("ADMIN_IDS", "").split(",") if id]
