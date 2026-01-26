@@ -94,6 +94,21 @@ class RedisClient:
             location['longitude'] = float(location['longitude'])
         return location if location else None
 
+    async def get_user_location(self, user_id: int) -> Optional[Dict]:
+        """Foydalanuvchi joylashuvini olish (API uchun)"""
+        location = await self.get_location(user_id)
+        if location:
+            return {
+                "lat": location['latitude'],
+                "lng": location['longitude'],
+                "lastUpdated": location.get('timestamp')
+            }
+        return None
+
+    async def save_user_location(self, user_id: int, latitude: float, longitude: float):
+        """Foydalanuvchi joylashuvini saqlash (API uchun)"""
+        return await self.save_location(user_id, latitude, longitude)
+
     async def delete_location(self, user_id: int):
         """Joylashuvni o'chirish"""
         await self.redis.delete(f"location:{user_id}")

@@ -19,16 +19,59 @@ async def cmd_start(message: Message, state: FSMContext):
     """Bot boshlanganda"""
     user = await db.get_user(message.from_user.id)
 
+    # Deep link parametrini olish (do'st qo'shish uchun)
+    args = message.text.split()
+    friend_id = None
+    if len(args) > 1:
+        try:
+            friend_id = int(args[1])
+        except:
+            pass
+
     if user:
         # Foydalanuvchi allaqachon ro'yxatdan o'tgan
-        await message.answer(
-            f"Xush kelibsiz, {user.get('nickname')}! 👋\n\n"
-            f"Jigar Bing botiga qaytib kelganingizdan xursandmiz.\n"
-            f"Do'stlaringiz joylashuvini kuzatish uchun pastdagi tugmalardan foydalaning.",
-            reply_markup=main_menu()
-        )
+        if friend_id and friend_id != message.from_user.id:
+            # Do'st qo'shish
+            friend = await db.get_user(friend_id)
+            if friend and not await db.are_friends(message.from_user.id, friend_id):
+                # Do'stlik so'rovi yaratish
+                request_id = await db.create_friend_request(message.from_user.id, friend_id)
+
+                try:
+                    await message.bot.send_message(
+                        friend_id,
+                        f"👋 <b>{user.get('nickname')}</b> sizga do'stlik so'rovi yubordi!\n\n"
+                        f"Qabul qilasizmi?",
+                        reply_markup=accept_friend_request(request_id)
+                    )
+
+                    await message.answer(
+                        f"✅ Do'stlik so'rovi <b>{friend.get('nickname')}</b> ga yuborildi!\n\n"
+                        f"Ular qabul qilishini kutib turing.",
+                        reply_markup=main_menu()
+                    )
+                except:
+                    await message.answer(
+                        "❌ Do'stingizga xabar yuborib bo'lmadi.",
+                        reply_markup=main_menu()
+                    )
+            else:
+                await message.answer(
+                    f"Xush kelibsiz, {user.get('nickname')}! 👋",
+                    reply_markup=main_menu()
+                )
+        else:
+            await message.answer(
+                f"Xush kelibsiz, {user.get('nickname')}! 👋\n\n"
+                f"Jigar Bing botiga qaytib kelganingizdan xursandmiz.\n"
+                f"Do'stlaringiz joylashuvini kuzatish uchun pastdagi tugmalardan foydalaning.",
+                reply_markup=main_menu()
+            )
     else:
         # Yangi foydalanuvchi
+        if friend_id:
+            await state.update_data(friend_id=friend_id)
+
         await message.answer(
             f"Assalomu alaykum, {message.from_user.first_name}! 👋\n\n"
             f"<b>Jigar Bing</b> botiga xush kelibsiz!\n\n"
@@ -65,6 +108,10 @@ async def process_nickname(message: Message, state: FSMContext):
         nickname=nickname
     )
 
+    # Agar deep link orqali kelgan bo'lsa, do'st qo'shish
+    data = await state.get_data()
+    friend_id = data.get('friend_id')
+
     await state.clear()
 
     await message.answer(
@@ -77,6 +124,27 @@ async def process_nickname(message: Message, state: FSMContext):
         f"Quyidagi tugmalardan birini tanlang:",
         reply_markup=main_menu()
     )
+
+    # Agar deep link bilan kelgan bo'lsa
+    if friend_id:
+        friend = await db.get_user(friend_id)
+        if friend and friend_id != message.from_user.id:
+            request_id = await db.create_friend_request(message.from_user.id, friend_id)
+
+            try:
+                await message.bot.send_message(
+                    friend_id,
+                    f"👋 <b>{nickname}</b> sizga do'stlik so'rovi yubordi!\n\n"
+                    f"Qabul qilasizmi?",
+                    reply_markup=accept_friend_request(request_id)
+                )
+
+                await message.answer(
+                    f"✅ Do'stlik so'rovi <b>{friend.get('nickname')}</b> ga yuborildi!",
+                    reply_markup=main_menu()
+                )
+            except:
+                pass
 
 
 @router.callback_query(F.data == "main_menu")
