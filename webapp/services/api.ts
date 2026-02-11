@@ -76,6 +76,7 @@ class ApiService {
       this.initData = '';
       this.userId = 1963387831; // Test user ID
       console.warn('Telegram Web App SDK topilmadi. Development rejimda ishlayapti.');
+      console.log('Test user ID:', this.userId);
     }
   }
 
@@ -135,9 +136,9 @@ class ApiService {
   }
 
   /**
-   * Joylashuvni yangilash
+   * Joylashuvni yangilash (battery bilan)
    */
-  async updateLocation(latitude: number, longitude: number): Promise<boolean> {
+  async updateLocation(latitude: number, longitude: number, battery?: number): Promise<boolean> {
     try {
       const response = await fetch(`${API_BASE_URL}/location/update`, {
         method: 'POST',
@@ -148,6 +149,7 @@ class ApiService {
           user_id: this.userId,
           latitude,
           longitude,
+          battery: battery !== undefined ? battery : null,
         }),
       });
 
@@ -160,6 +162,34 @@ class ApiService {
     } catch (error) {
       console.error('Error updating location:', error);
       return false;
+    }
+  }
+
+  /**
+   * Foydalanuvchi 24 soatlik joylashuv tarixini olish
+   */
+  async getLocationHistory(userId: number, hours: number = 24): Promise<any[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/location/history`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          user_id: userId,
+          hours,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch location history');
+      }
+
+      const data = await response.json();
+      return data.history || [];
+    } catch (error) {
+      console.error('Error fetching location history:', error);
+      return [];
     }
   }
 
@@ -198,6 +228,7 @@ class ApiService {
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           (position) => {
+            console.log('New location obtained:', position.coords.latitude, position.coords.longitude);
             resolve({
               latitude: position.coords.latitude,
               longitude: position.coords.longitude,
@@ -206,6 +237,11 @@ class ApiService {
           (error) => {
             console.error('Error getting location:', error);
             resolve(null);
+          },
+          {
+            enableHighAccuracy: true, // GPS ishlatish
+            maximumAge: 0, // Keshdan foydalanmaslik - har doim yangi
+            timeout: 10000, // 10 soniya timeout
           }
         );
       } else {
@@ -220,6 +256,13 @@ class ApiService {
    */
   getUserId(): number | null {
     return this.userId;
+  }
+
+  /**
+   API URL ni olish
+   **/
+  get apiUrl(): string {
+    return API_BASE_URL;
   }
 
   /**

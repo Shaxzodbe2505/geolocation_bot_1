@@ -7,7 +7,7 @@ from aiohttp import web
 
 import config
 from bot.database.redis_client import db
-from bot.handlers import start, location, friends, webapp
+from bot.handlers import start, location, friends, webapp, admin
 from bot.api import create_app
 
 # Logging sozlash
@@ -50,6 +50,7 @@ async def main():
     dp.include_router(location.router)
     dp.include_router(friends.router)
     dp.include_router(webapp.router)
+    dp.include_router(admin.router)
 
     logger.info("🚀 Bot ishga tushdi!")
 

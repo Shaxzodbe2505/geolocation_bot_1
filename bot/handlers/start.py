@@ -5,7 +5,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 
 from bot.database.redis_client import db
-from bot.keyboards.inline import main_menu, back_to_main
+from bot.keyboards.inline import main_menu, back_to_main, accept_friend_request
 
 router = Router()
 
@@ -152,12 +152,17 @@ async def main_menu_callback(callback: CallbackQuery):
     """Asosiy menyuga qaytish"""
     user = await db.get_user(callback.from_user.id)
 
-    await callback.message.edit_text(
+    text = (
         f"<b>Asosiy menyu</b>\n\n"
         f"Nickname: {user.get('nickname')}\n"
-        f"Kerakli bo'limni tanlang:",
-        reply_markup=main_menu()
+        f"Kerakli bo'limni tanlang:"
     )
+
+    try:
+        await callback.message.edit_text(text, reply_markup=main_menu())
+    except Exception:
+        await callback.message.answer(text, reply_markup=main_menu())
+
     await callback.answer()
 
 

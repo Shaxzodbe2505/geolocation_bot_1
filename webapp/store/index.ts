@@ -99,6 +99,23 @@ interface AppState {
   theme: ThemeMode;
   isDark: boolean;
 
+  // Geofence drawing state
+  isDrawingGeofence: boolean;
+  geofenceShapeType: 'circle' | 'polygon' | 'rectangle' | null;
+  geofenceDrawnShape: any | null;
+  geofenceClickedLocation: { lat: number; lng: number } | null;
+  shouldRefreshGeofences: boolean;
+
+  // Trajectory state
+  showingTrajectory: boolean;
+  trajectoryUserId: string | null;
+
+  // Friends panel state
+  isFriendsPanelExpanded: boolean;
+
+  // Map 3D state
+  is3DMapEnabled: boolean;
+
   // Actions
   setCurrentUser: (user: User) => void;
   setSelectedUser: (user: User | null) => void;
@@ -111,6 +128,24 @@ interface AppState {
   cancelRoute: () => void;
   updateUserLocation: (userId: string, lat: number, lng: number) => void;
   setTheme: (theme: ThemeMode) => void;
+
+  // Geofence actions
+  startDrawingGeofence: (shapeType: 'circle' | 'polygon' | 'rectangle', clickedLocation?: { lat: number; lng: number }) => void;
+  finishDrawingGeofence: (shapeData: any) => void;
+  cancelDrawingGeofence: () => void;
+  triggerGeofenceRefresh: () => void;
+
+  // Trajectory actions
+  toggleTrajectory: (userId: string | null) => void;
+
+  // Friends panel actions
+  setFriendsPanelExpanded: (expanded: boolean) => void;
+
+  // Map 3D actions
+  toggle3DMap: () => void;
+
+  // Profile actions
+  updateCurrentUserProfile: (avatar: string, nickname: string) => void;
 }
 
 // Tizim mavzusini aniqlash
@@ -131,6 +166,23 @@ export const useAppStore = create<AppState>((set, get) => ({
   newRoutePoints: [],
   theme: 'system',
   isDark: getSystemTheme(),
+
+  // Geofence state
+  isDrawingGeofence: false,
+  geofenceShapeType: null,
+  geofenceDrawnShape: null,
+  geofenceClickedLocation: null,
+  shouldRefreshGeofences: false,
+
+  // Trajectory state
+  showingTrajectory: false,
+  trajectoryUserId: null,
+
+  // Friends panel state
+  isFriendsPanelExpanded: false,
+
+  // Map 3D state
+  is3DMapEnabled: false,
 
   setCurrentUser: (user) => set({ currentUser: user }),
   setSelectedUser: (user) => set({ selectedUser: user }),
@@ -202,4 +254,44 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     set({ theme, isDark });
   },
+
+  // Geofence actions
+  startDrawingGeofence: (shapeType, clickedLocation) => set({
+    isDrawingGeofence: true,
+    geofenceShapeType: shapeType,
+    geofenceDrawnShape: null,
+    geofenceClickedLocation: clickedLocation || null
+  }),
+
+  finishDrawingGeofence: (shapeData) => set({
+    geofenceDrawnShape: shapeData
+  }),
+
+  cancelDrawingGeofence: () => set({
+    isDrawingGeofence: false,
+    geofenceShapeType: null,
+    geofenceDrawnShape: null,
+    geofenceClickedLocation: null
+  }),
+
+  triggerGeofenceRefresh: () => set((state) => ({
+    shouldRefreshGeofences: !state.shouldRefreshGeofences
+  })),
+
+  // Trajectory actions
+  toggleTrajectory: (userId) => set((state) => ({
+    showingTrajectory: userId ? !state.showingTrajectory : false,
+    trajectoryUserId: userId
+  })),
+
+  setFriendsPanelExpanded: (expanded) => set({ isFriendsPanelExpanded: expanded }),
+
+  toggle3DMap: () => set((state) => ({ is3DMapEnabled: !state.is3DMapEnabled })),
+
+  // Profile update
+  updateCurrentUserProfile: (avatar, nickname) => set((state) => ({
+    currentUser: state.currentUser
+      ? { ...state.currentUser, avatar, name: nickname }
+      : null
+  })),
 }));

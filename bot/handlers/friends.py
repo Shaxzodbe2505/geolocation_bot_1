@@ -20,11 +20,16 @@ async def show_friends_list(callback: CallbackQuery):
     friends = await db.get_friends(callback.from_user.id)
 
     if not friends:
-        await callback.message.edit_text(
+        text = (
             "😔 Sizda hali do'stlar yo'q.\n\n"
-            "Do'st qo'shish uchun pastdagi tugmani bosing:",
-            reply_markup=friends_menu()
+            "Do'st qo'shish uchun pastdagi tugmani bosing:"
         )
+        # Agar matn o'zgarmagan bo'lsa, faqat callback answer yuborish
+        if callback.message.text != text or callback.message.reply_markup != friends_menu():
+            try:
+                await callback.message.edit_text(text, reply_markup=friends_menu())
+            except Exception:
+                pass
         await callback.answer()
         return
 
@@ -36,27 +41,37 @@ async def show_friends_list(callback: CallbackQuery):
 
         status = "🟢 Online" if location else "⚫️ Offline"
         friends_info.append(
-            f"{friend.get('nickname', f'user_{friend_id}')} - {status}"
+            f"• {friend.get('nickname', f'user_{friend_id}')} - {status}"
         )
 
     text = (
-            f"<b>👥 Do'stlarim ({len(friends)})</b>\n\n"
-            + "\n".join(friends_info)
+        f"<b>👥 Do'stlarim ({len(friends)})</b>\n\n"
+        + "\n".join(friends_info)
     )
 
-    await callback.message.edit_text(text, reply_markup=friends_menu())
-    await callback.answer()
+    # Agar matn o'zgarmagan bo'lsa, faqat callback answer yuborish
+    if callback.message.text != text:
+        try:
+            await callback.message.edit_text(text, reply_markup=friends_menu())
+        except Exception:
+            pass
+
+    await callback.answer("Do'stlar ro'yxati yangilandi")
 
 
 @router.callback_query(F.data == "add_friend")
 async def add_friend_start(callback: CallbackQuery, state: FSMContext):
     """Do'st qo'shish jarayonini boshlash"""
-    await callback.message.edit_text(
+    text = (
         "<b>➕ Do'st qo'shish</b>\n\n"
         "Do'stingizdan olingan havolani yoki ID ni kiriting:\n\n"
-        "Bekor qilish uchun /cancel yozing.",
-        reply_markup=back_to_main()
+        "Bekor qilish uchun /cancel yozing."
     )
+    try:
+        await callback.message.edit_text(text, reply_markup=back_to_main())
+    except Exception:
+        await callback.message.answer(text, reply_markup=back_to_main())
+
     await state.set_state(AddFriend.waiting_for_link)
     await callback.answer()
 
@@ -204,13 +219,18 @@ async def my_friend_link(callback: CallbackQuery):
 
     link = f"https://t.me/{bot_username}?start={user_id}"
 
-    await callback.message.edit_text(
+    text = (
         f"<b>🔗 Sizning havolangiz:</b>\n\n"
         f"<code>{link}</code>\n\n"
         f"Bu havolani do'stlaringizga yuboring va ular sizni qo'sha oladilar!\n\n"
-        f"Yoki ularga shunchaki <code>{user_id}</code> raqamini bering.",
-        reply_markup=back_to_main()
+        f"Yoki ularga shunchaki <code>{user_id}</code> raqamini bering."
     )
+
+    try:
+        await callback.message.edit_text(text, reply_markup=back_to_main())
+    except Exception:
+        await callback.message.answer(text, reply_markup=back_to_main())
+
     await callback.answer()
 
 

@@ -80,44 +80,46 @@ function AlertCard({ alert, onDismiss, onView, isDark }: {
       initial={{ opacity: 0, y: 20, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, x: -100, scale: 0.95 }}
-      className={`relative p-3 rounded-xl border ${
+      className={`relative p-4 rounded-2xl border ${
         isDark ? `${config.bgDark} ${config.borderDark}` : `${config.bgLight} ${config.borderLight}`
-      }`}
+      } shadow-sm`}
     >
       <div className="flex items-start gap-3">
         {/* Icon */}
-        <div className={`p-2 rounded-lg bg-gradient-to-br ${config.color}`}>
-          <span className="text-xl">{config.emoji}</span>
+        <div className={`p-3 rounded-2xl bg-gradient-to-br ${config.color} shadow-lg flex-shrink-0`}>
+          <span className="text-2xl">{config.emoji}</span>
         </div>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex items-center gap-2 mb-1.5">
             {user && (
-              <span className="text-base">{user.avatar}</span>
+              <span className="text-lg">{user.avatar}</span>
             )}
-            <p className={`font-semibold text-sm ${
+            <p className={`font-semibold text-sm leading-snug ${
               isDark ? config.textDark : config.textLight
             }`}>
               {alert.message}
             </p>
           </div>
-          <div className={`flex items-center gap-1 text-xs ${
+          <div className={`flex items-center gap-1.5 text-xs mb-3 ${
             isDark ? 'text-gray-500' : 'text-gray-500'
           }`}>
-            <Clock className="w-3 h-3" />
+            <Clock className="w-3.5 h-3.5" />
             <span>{formatTimeAgo(alert.timestamp)}</span>
           </div>
 
           {/* View on map button */}
           <motion.button
-            whileTap={{ scale: 0.98 }}
+            whileTap={{ scale: 0.95 }}
             onClick={onView}
-            className={`mt-2 flex items-center gap-1 text-xs font-medium ${
-              isDark ? 'text-blue-400' : 'text-blue-600'
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              isDark
+                ? 'bg-blue-500/10 text-blue-400 hover:bg-blue-500/20'
+                : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
             }`}
           >
-            <MapPin className="w-3 h-3" />
+            <MapPin className="w-3.5 h-3.5" />
             Xaritada ko'rish
             <ChevronRight className="w-3 h-3" />
           </motion.button>
@@ -127,9 +129,9 @@ function AlertCard({ alert, onDismiss, onView, isDark }: {
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={onDismiss}
-          className={`p-1 rounded ${
+          className={`p-1.5 rounded-lg flex-shrink-0 ${
             isDark
-              ? 'hover:bg-gray-700 text-gray-500'
+              ? 'hover:bg-gray-700/50 text-gray-500'
               : 'hover:bg-white/50 text-gray-400'
           } transition-colors`}
         >
@@ -177,23 +179,35 @@ export function AlertsPanel({ isOpen, onClose }: { isOpen: boolean; onClose: () 
             className="fixed top-0 right-0 bottom-0 w-full max-w-md bg-white dark:bg-gray-900 z-50 shadow-2xl"
           >
             {/* Header */}
-            <div className="sticky top-0 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border-b border-gray-100 dark:border-gray-800 p-4 z-10">
+            <div className={`sticky top-0 backdrop-blur-xl border-b p-4 z-10 ${
+              isDark
+                ? 'bg-gray-900/90 border-gray-800'
+                : 'bg-white/90 border-gray-200'
+            }`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center">
-                    <Bell className="w-5 h-5 text-white" />
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center shadow-lg">
+                    <Bell className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-gray-800 dark:text-white text-lg">Bildirishnomalar</h2>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{alerts.length} ta xabar</p>
+                    <h2 className={`font-bold text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      Bildirishnomalar
+                    </h2>
+                    <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                      {alerts.length} ta xabar
+                    </p>
                   </div>
                 </div>
                 <motion.button
                   whileTap={{ scale: 0.9 }}
                   onClick={onClose}
-                  className="p-2 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                  className={`p-2 rounded-full transition-colors ${
+                    isDark
+                      ? 'bg-gray-800 hover:bg-gray-700'
+                      : 'bg-gray-100 hover:bg-gray-200'
+                  }`}
                 >
-                  <X className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                  <X className={`w-5 h-5 ${isDark ? 'text-gray-400' : 'text-gray-600'}`} />
                 </motion.button>
               </div>
             </div>
@@ -203,15 +217,15 @@ export function AlertsPanel({ isOpen, onClose }: { isOpen: boolean; onClose: () 
               {/* Critical alerts */}
               {criticalAlerts.length > 0 && (
                 <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-lg">🚨</span>
-                    <h3 className={`font-semibold text-xs uppercase ${
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-xl">🚨</span>
+                    <h3 className={`font-bold text-xs uppercase tracking-wider ${
                       isDark ? 'text-red-400' : 'text-red-600'
                     }`}>
-                      MUHIM OGOHLANTIRISHLAR
+                      Muhim ogohlantirishlar
                     </h3>
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <AnimatePresence>
                       {criticalAlerts.map((alert) => (
                         <AlertCard
@@ -230,15 +244,15 @@ export function AlertsPanel({ isOpen, onClose }: { isOpen: boolean; onClose: () 
               {/* Other alerts */}
               {otherAlerts.length > 0 && (
                 <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-lg">🔔</span>
-                    <h3 className={`font-semibold text-xs uppercase ${
-                      isDark ? 'text-gray-400' : 'text-gray-600'
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-xl">🔔</span>
+                    <h3 className={`font-bold text-xs uppercase tracking-wider ${
+                      isDark ? 'text-gray-500' : 'text-gray-500'
                     }`}>
-                      BOSHQA XABARLAR
+                      Boshqa xabarlar
                     </h3>
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <AnimatePresence>
                       {otherAlerts.map((alert) => (
                         <AlertCard

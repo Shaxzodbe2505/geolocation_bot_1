@@ -128,3 +128,39 @@ body {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
 }
+
+/* Mapbox GL stillar */
+.mapboxgl-canvas {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mapboxgl-map {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mapboxgl-ctrl-attrib {
+  display: none !important;
+}
+
+/* Custom marker'lar uchun */
+.user-marker, .current-user-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.mapboxgl-popup-content {
+  padding: 0 !important;
+  border-radius: 16px;
+}

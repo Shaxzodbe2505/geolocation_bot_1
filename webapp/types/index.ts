@@ -1,9 +1,15 @@
 // SafeConnect - Telegram Mini App Types
 
+export interface UserStatus {
+  text: string;
+  expires_at: string;
+}
+
 export interface User {
   id: string;
   name: string;
   avatar: string;
+  photo_url?: string;
   status: 'online' | 'offline' | 'moving';
   role: 'friend' | 'parent' | 'child' | 'teacher';
   location: {
@@ -12,6 +18,9 @@ export interface User {
     lastUpdated: Date;
   };
   safeRoute?: SafeRoute;
+  userStatus?: UserStatus;
+  battery?: number; // Battery level percentage (0-100)
+  distance?: number; // Distance from current user in meters
 }
 
 export interface SafeRoute {

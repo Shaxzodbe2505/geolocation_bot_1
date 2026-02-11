@@ -15,10 +15,13 @@ REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", None)
 
 # Location Settings
 LOCATION_EXPIRY = 28800  # 8 soat (sekundlarda)
-LOCATION_UPDATE_RADIUS = 50  # metrda (50m dan kam harakatda yangilanmaydi)
+LOCATION_UPDATE_RADIUS = 5  # metrda (5m dan kam harakatda yangilanmaydi) - yuqori aniqlik
 
 # Geofencing
-GEOFENCE_RADIUS = 100  # metrda
+GEOFENCE_RADIUS = 10  # metrda - yuqori aniqlik
+
+# WebApp polling interval
+LOCATION_POLL_INTERVAL = 5  # sekundlarda - har 5 sekundda yangilanadi
 
 # Admin
 ADMIN_IDS = [int(id) for id in os.getenv("ADMIN_IDS", "").split(",") if id]

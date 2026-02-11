@@ -24,11 +24,15 @@ def location_request_keyboard():
 @router.callback_query(F.data == "send_location")
 async def send_location_menu(callback: CallbackQuery):
     """Joylashuv yuborish menyusi"""
-    await callback.message.edit_text(
+    text = (
         "<b>📍 Joylashuv yuborish</b>\n\n"
-        "Qaysi turdagi joylashuv yubormoqchisiz?",
-        reply_markup=location_menu()
+        "Qaysi turdagi joylashuv yubormoqchisiz?"
     )
+    try:
+        await callback.message.edit_text(text, reply_markup=location_menu())
+    except Exception:
+        await callback.message.answer(text, reply_markup=location_menu())
+
     await callback.answer()
 
 
@@ -132,12 +136,17 @@ async def delete_location(callback: CallbackQuery):
     """Joylashuvni o'chirish"""
     await db.delete_location(callback.from_user.id)
 
-    await callback.message.edit_text(
+    text = (
         "✅ Joylashuvingiz o'chirildi!\n\n"
-        "Endi do'stlaringiz sizni xaritada ko'ra olmaydilar.",
-        reply_markup=back_to_main()
+        "Endi do'stlaringiz sizni xaritada ko'ra olmaydilar."
     )
-    await callback.answer()
+
+    try:
+        await callback.message.edit_text(text, reply_markup=back_to_main())
+    except Exception:
+        await callback.message.answer(text, reply_markup=back_to_main())
+
+    await callback.answer("Joylashuv o'chirildi")
 
 
 @router.message(F.text == "🔙 Bekor qilish")
