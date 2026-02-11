@@ -18,14 +18,42 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-async def start_api_server():
+async def start_api_server(dp, bot):
     """API server ishga tushirish"""
+    from aiohttp import web
+    from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
+
     app = create_app()
+
+    # Webhook path
+    WEBHOOK_PATH = f"/webhook/{config.BOT_TOKEN}"
+    WEBHOOK_URL = f"{config.RAILWAY_URL}{WEBHOOK_PATH}"
+
+    # Webhook sozlash
+    webhook_handler = SimpleRequestHandler(dispatcher=dp, bot=bot)
+    webhook_handler.register(app, path=WEBHOOK_PATH)
+    setup_application(app, dp, bot=bot)
+
+    # Server ishga tushirish
     runner = web.AppRunner(app)
     await runner.setup()
-    site = web.TCPSite(runner, 'localhost', 8080)
+
+    # Railway'da PORT environment variable ishlatiladi
+    import os
+    port = int(os.getenv("PORT", 8080))
+    site = web.TCPSite(runner, '0.0.0.0', port)
     await site.start()
-    logger.info("🌐 API server ishga tushdi: http://localhost:8080")
+
+    logger.info(f"🌐 API server ishga tushdi: Port {port}")
+    logger.info(f"🔗 Webhook URL: {WEBHOOK_URL}")
+
+    # Webhook o'rnatish
+    try:
+        await bot.set_webhook(WEBHOOK_URL, allowed_updates=dp.resolve_used_update_types())
+        logger.info("✅ Webhook o'rnatildi")
+    except Exception as e:
+        logger.error(f"❌ Webhook o'rnatishda xato: {e}")
+
     return runner
 
 
@@ -42,9 +70,6 @@ async def main():
     await db.connect()
     logger.info("✅ Redis bilan ulanish o'rnatildi")
 
-    # API server ishga tushirish
-    api_runner = await start_api_server()
-
     # Handlerlarni ro'yxatdan o'tkazish
     dp.include_router(start.router)
     dp.include_router(location.router)
@@ -52,11 +77,14 @@ async def main():
     dp.include_router(webapp.router)
     dp.include_router(admin.router)
 
-    logger.info("🚀 Bot ishga tushdi!")
+    # API server ishga tushirish (webhook bilan)
+    api_runner = await start_api_server(dp, bot)
+
+    logger.info("🚀 Bot ishga tushdi! (Webhook rejimida)")
 
     try:
-        # Botni ishga tushirish
-        await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
+        # Server to'xtatilmasligi uchun kutish
+        await asyncio.Event().wait()
     finally:
         # Yopilishda
         await api_runner.cleanup()

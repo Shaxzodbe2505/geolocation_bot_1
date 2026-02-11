@@ -6,6 +6,7 @@ load_dotenv()
 # Telegram Bot
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://your-domain.com")
+RAILWAY_URL = os.getenv("RAILWAY_URL", "https://your-railway-url.up.railway.app")
 
 # Redis
 REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
