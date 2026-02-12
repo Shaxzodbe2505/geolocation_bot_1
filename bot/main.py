@@ -27,7 +27,13 @@ async def start_api_server(dp, bot):
 
     # Webhook path
     WEBHOOK_PATH = f"/webhook/{config.BOT_TOKEN}"
-    WEBHOOK_URL = f"{config.RAILWAY_URL}{WEBHOOK_PATH}"
+
+    # Railway URL'ga https:// qo'shish (agar yo'q bo'lsa)
+    railway_url = config.RAILWAY_URL
+    if not railway_url.startswith('http'):
+        railway_url = f"https://{railway_url}"
+
+    WEBHOOK_URL = f"{railway_url}{WEBHOOK_PATH}"
 
     # Webhook sozlash
     webhook_handler = SimpleRequestHandler(dispatcher=dp, bot=bot)
