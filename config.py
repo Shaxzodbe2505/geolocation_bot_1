@@ -12,6 +12,8 @@ RAILWAY_URL = os.getenv("RAILWAY_URL", "https://your-railway-url.up.railway.app"
 # Railway REDIS_URL ni parse qilish (agar mavjud bo'lsa)
 REDIS_URL = os.getenv("REDIS_URL")
 
+print(f"[CONFIG] REDIS_URL: {REDIS_URL[:50] if REDIS_URL else 'YO\'Q'}")
+
 if REDIS_URL:
     # Redis URL'dan host, port, password ajratish
     # Format: redis://default:password@host:port
@@ -21,12 +23,14 @@ if REDIS_URL:
     REDIS_PORT = parsed.port or 6379
     REDIS_PASSWORD = parsed.password
     REDIS_DB = 0
+    print(f"[CONFIG] Using Railway Redis: {REDIS_HOST}:{REDIS_PORT}")
 else:
     # Local development
     REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
     REDIS_PORT = int(os.getenv("REDIS_PORT", 6379))
     REDIS_DB = int(os.getenv("REDIS_DB", 0))
     REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", None)
+    print(f"[CONFIG] Using Local Redis: {REDIS_HOST}:{REDIS_PORT}")
 
 # Location Settings
 LOCATION_EXPIRY = 28800  # 8 soat (sekundlarda)
