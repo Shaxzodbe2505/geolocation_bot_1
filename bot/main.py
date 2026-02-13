@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 async def start_api_server(dp, bot):
     """API server ishga tushirish"""
     from aiohttp import web
-    from aiogram.webhook.aiohttp_server import SimpleRequestHandler
+    from aiogram.types import Update
 
     app = create_app()
 
@@ -35,9 +35,19 @@ async def start_api_server(dp, bot):
 
     WEBHOOK_URL = f"{railway_url}{WEBHOOK_PATH}"
 
-    # Webhook sozlash
-    webhook_handler = SimpleRequestHandler(dispatcher=dp, bot=bot)
-    webhook_handler.register(app, path=WEBHOOK_PATH)
+    # Webhook handler
+    async def webhook_handler(request):
+        try:
+            data = await request.json()
+            update = Update(**data)
+            await dp.feed_update(bot, update)
+            return web.Response(status=200)
+        except Exception as e:
+            logger.error(f"Webhook error: {e}")
+            return web.Response(status=500)
+
+    # Webhook route qo'shish
+    app.router.add_post(WEBHOOK_PATH, webhook_handler)
 
     # Server ishga tushirish
     runner = web.AppRunner(app)
