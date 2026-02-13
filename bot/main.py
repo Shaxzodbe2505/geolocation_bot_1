@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 async def start_api_server(dp, bot):
     """API server ishga tushirish"""
     from aiohttp import web
-    from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
+    from aiogram.webhook.aiohttp_server import SimpleRequestHandler
 
     app = create_app()
 
@@ -38,7 +38,6 @@ async def start_api_server(dp, bot):
     # Webhook sozlash
     webhook_handler = SimpleRequestHandler(dispatcher=dp, bot=bot)
     webhook_handler.register(app, path=WEBHOOK_PATH)
-    setup_application(app, dp, bot=bot)
 
     # Server ishga tushirish
     runner = web.AppRunner(app)
