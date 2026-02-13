@@ -14,7 +14,7 @@ class RedisClient:
         print(f"[REDIS_CLIENT]   HOST: {config.REDIS_HOST}")
         print(f"[REDIS_CLIENT]   PORT: {config.REDIS_PORT}")
         print(f"[REDIS_CLIENT]   DB: {config.REDIS_DB}")
-        print(f"[REDIS_CLIENT]   PASSWORD: {'***' if config.REDIS_PASSWORD else 'YO\\'Q'}")
+        print(f"[REDIS_CLIENT]   PASSWORD: {'***' if config.REDIS_PASSWORD else 'NONE'}")
 
         self.redis = await redis.Redis(
             host=config.REDIS_HOST,
