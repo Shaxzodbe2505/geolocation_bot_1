@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 from aiogram import Bot, Dispatcher
 from aiogram.enums import ParseMode
 from aiogram.client.default import DefaultBotProperties
@@ -16,6 +17,9 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+# Railway yoki local tekshirish
+IS_RAILWAY = os.getenv("RAILWAY_ENVIRONMENT") is not None
 
 
 async def start_api_server(dp, bot):
@@ -92,20 +96,45 @@ async def main():
     dp.include_router(webapp.router)
     dp.include_router(admin.router)
 
-    # API server ishga tushirish (webhook bilan)
-    api_runner = await start_api_server(dp, bot)
+    if IS_RAILWAY:
+        # Railway - Webhook rejimi
+        logger.info("🌐 Railway muhitida ishga tushmoqda (Webhook)")
+        api_runner = await start_api_server(dp, bot)
+        logger.info("🚀 Bot ishga tushdi! (Webhook rejimida)")
 
-    logger.info("🚀 Bot ishga tushdi! (Webhook rejimida)")
+        try:
+            # Server to'xtatilmasligi uchun kutish
+            await asyncio.Event().wait()
+        finally:
+            # Yopilishda
+            await api_runner.cleanup()
+            await db.close()
+            await bot.session.close()
+            logger.info("👋 Bot to'xtatildi")
+    else:
+        # Local - Polling rejimi
+        logger.info("💻 Local muhitda ishga tushmoqda (Polling)")
 
-    try:
-        # Server to'xtatilmasligi uchun kutish
-        await asyncio.Event().wait()
-    finally:
-        # Yopilishda
-        await api_runner.cleanup()
-        await db.close()
-        await bot.session.close()
-        logger.info("👋 Bot to'xtatildi")
+        # API server ishga tushirish (webhook'siz)
+        from aiohttp import web
+        app = create_app()
+        runner = web.AppRunner(app)
+        await runner.setup()
+        site = web.TCPSite(runner, 'localhost', 8080)
+        await site.start()
+        logger.info("🌐 API server ishga tushdi: http://localhost:8080")
+
+        logger.info("🚀 Bot ishga tushdi! (Polling rejimida)")
+
+        try:
+            # Botni polling rejimida ishga tushirish
+            await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
+        finally:
+            # Yopilishda
+            await runner.cleanup()
+            await db.close()
+            await bot.session.close()
+            logger.info("👋 Bot to'xtatildi")
 
 
 if __name__ == "__main__":
