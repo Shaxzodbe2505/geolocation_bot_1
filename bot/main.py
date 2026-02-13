@@ -68,13 +68,16 @@ async def start_api_server(dp, bot):
     await runner.setup()
 
     # Railway'da PORT environment variable ishlatiladi
-    import os
     port = int(os.getenv("PORT", 8080))
+    logger.info(f"🔧 PORT environment variable: {os.getenv('PORT', 'YO\'Q')}")
+    logger.info(f"🔧 Using port: {port}")
+
     site = web.TCPSite(runner, '0.0.0.0', port)
     await site.start()
 
-    logger.info(f"🌐 API server ishga tushdi: Port {port}")
+    logger.info(f"🌐 API server ishga tushdi: 0.0.0.0:{port}")
     logger.info(f"🔗 Webhook URL: {WEBHOOK_URL}")
+    logger.info(f"🔧 Railway Environment: {os.getenv('RAILWAY_ENVIRONMENT', 'YO\'Q')}")
 
     # Webhook o'rnatish
     try:
