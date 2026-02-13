@@ -9,10 +9,24 @@ WEBAPP_URL = os.getenv("WEBAPP_URL", "https://your-domain.com")
 RAILWAY_URL = os.getenv("RAILWAY_URL", "https://your-railway-url.up.railway.app")
 
 # Redis
-REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
-REDIS_PORT = int(os.getenv("REDIS_PORT", 6379))
-REDIS_DB = int(os.getenv("REDIS_DB", 0))
-REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", None)
+# Railway REDIS_URL ni parse qilish (agar mavjud bo'lsa)
+REDIS_URL = os.getenv("REDIS_URL")
+
+if REDIS_URL:
+    # Redis URL'dan host, port, password ajratish
+    # Format: redis://default:password@host:port
+    from urllib.parse import urlparse
+    parsed = urlparse(REDIS_URL)
+    REDIS_HOST = parsed.hostname or "localhost"
+    REDIS_PORT = parsed.port or 6379
+    REDIS_PASSWORD = parsed.password
+    REDIS_DB = 0
+else:
+    # Local development
+    REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
+    REDIS_PORT = int(os.getenv("REDIS_PORT", 6379))
+    REDIS_DB = int(os.getenv("REDIS_DB", 0))
+    REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", None)
 
 # Location Settings
 LOCATION_EXPIRY = 28800  # 8 soat (sekundlarda)
