@@ -42,13 +42,23 @@ async def start_api_server(dp, bot):
     # Webhook handler
     async def webhook_handler(request):
         try:
+            logger.info(f"Webhook so'rov keldi: {request.path}")
+
+            # JSON ma'lumotni olish
             data = await request.json()
+            logger.info(f"Webhook data: {data}")
+
+            # Update yaratish
             update = Update(**data)
+
+            # Update'ni bot'ga yuborish
             await dp.feed_update(bot, update)
-            return web.Response(status=200)
+
+            logger.info("Update muvaffaqiyatli handle qilindi")
+            return web.Response(text="ok", status=200)
         except Exception as e:
-            logger.error(f"Webhook error: {e}")
-            return web.Response(status=500)
+            logger.error(f"Webhook error: {e}", exc_info=True)
+            return web.Response(text=str(e), status=200)  # 200 qaytarish kerak!
 
     # Webhook route qo'shish
     app.router.add_post(WEBHOOK_PATH, webhook_handler)
