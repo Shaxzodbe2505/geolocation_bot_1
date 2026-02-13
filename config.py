@@ -12,7 +12,7 @@ RAILWAY_URL = os.getenv("RAILWAY_URL", "https://your-railway-url.up.railway.app"
 # Railway REDIS_URL ni parse qilish (agar mavjud bo'lsa)
 REDIS_URL = os.getenv("REDIS_URL")
 
-print(f"[CONFIG] REDIS_URL: {REDIS_URL[:50] if REDIS_URL else 'YO\'Q'}")
+print(f"[CONFIG] REDIS_URL: {REDIS_URL[:50] if REDIS_URL else 'NONE'}")
 
 if REDIS_URL:
     # Redis URL'dan host, port, password ajratish
