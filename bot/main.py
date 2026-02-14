@@ -32,12 +32,19 @@ async def start_api_server(dp, bot):
     # Webhook path
     WEBHOOK_PATH = f"/webhook/{config.BOT_TOKEN}"
 
-    # Railway URL'ga https:// qo'shish (agar yo'q bo'lsa)
-    railway_url = config.RAILWAY_URL
+    # Railway URL'ni tozalash va to'g'ri format qilish
+    railway_url = config.RAILWAY_URL.strip()
+    # Agar / bilan tugasa, olib tashlash
+    if railway_url.endswith('/'):
+        railway_url = railway_url[:-1]
+    # https:// qo'shish (agar yo'q bo'lsa)
     if not railway_url.startswith('http'):
         railway_url = f"https://{railway_url}"
 
     WEBHOOK_URL = f"{railway_url}{WEBHOOK_PATH}"
+
+    logger.info(f"🔧 Railway URL: {railway_url}")
+    logger.info(f"🔧 Webhook Path: {WEBHOOK_PATH}")
 
     # Webhook handler
     async def webhook_handler(request):

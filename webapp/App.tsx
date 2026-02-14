@@ -10,6 +10,7 @@ import { GeofenceDrawer } from './components/GeofenceDrawer';
 import { GeofencePanel } from './components/GeofencePanel';
 import { GroupsPanel } from './components/GroupsPanel';
 import { SOSButton } from './components/SOSButton';
+import { SearchPanel } from './components/SearchPanel';
 import { useAppStore } from './store';
 import { useApi } from './hooks/useApi';
 import { apiService } from './services/api';
@@ -19,6 +20,7 @@ function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isGeofencePanelOpen, setIsGeofencePanelOpen] = useState(false);
   const [isGroupsPanelOpen, setIsGroupsPanelOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isDrawerActive, setIsDrawerActive] = useState(false);
   const { isDark, theme, setTheme, addAlert, isDrawingGeofence, cancelDrawingGeofence, triggerGeofenceRefresh } = useAppStore();
 
@@ -172,6 +174,7 @@ function App() {
           <TopBar
             onOpenAlerts={() => setIsAlertsOpen(true)}
             onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenSearch={() => setIsSearchOpen(true)}
           />
 
           {/* SOS Emergency Button */}
@@ -226,6 +229,16 @@ function App() {
       <GroupsPanel
         isOpen={isGroupsPanelOpen}
         onClose={() => setIsGroupsPanelOpen(false)}
+      />
+
+      {/* Search Panel */}
+      <SearchPanel
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        onSelectLocation={(coordinates, name) => {
+          console.log("Selected location:", name, coordinates);
+          setIsSearchOpen(false);
+        }}
       />
 
       {/* Floating Action Buttons - chap tomonda */}

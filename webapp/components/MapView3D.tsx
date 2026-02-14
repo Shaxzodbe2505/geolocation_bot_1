@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { motion } from 'framer-motion';
@@ -103,6 +103,9 @@ export function MapView3D() {
       });
 
       mapRef.current = map;
+      
+      // Global access uchun (SearchPanel uchun)
+      (window as any).__mapboxMap = map;
     } catch (error) {
       console.error('Mapbox yaratishda xato:', error);
     }
@@ -135,40 +138,50 @@ export function MapView3D() {
         (layer) => layer.type === 'symbol' && (layer as any).layout?.['text-field']
       )?.id;
 
-      // 3D buildings layer
-      mapRef.current.addLayer(
-        {
-          id: '3d-buildings',
-          source: 'composite',
-          'source-layer': 'building',
-          filter: ['==', 'extrude', 'true'],
-          type: 'fill-extrusion',
-          minzoom: 15,
-          paint: {
-            'fill-extrusion-color': isDark ? '#1a1a1a' : '#aaa',
-            'fill-extrusion-height': [
-              'interpolate',
-              ['linear'],
-              ['zoom'],
-              15,
-              0,
-              15.05,
-              ['get', 'height']
-            ],
-            'fill-extrusion-base': [
-              'interpolate',
-              ['linear'],
-              ['zoom'],
-              15,
-              0,
-              15.05,
-              ['get', 'min_height']
-            ],
-            'fill-extrusion-opacity': 0.6
-          }
-        },
-        labelLayerId
-      );
+      // Avval 3d-buildings layer borligini tekshirish
+      if (!mapRef.current.getLayer('3d-buildings')) {
+        // 3D buildings layer
+        mapRef.current.addLayer(
+          {
+            id: '3d-buildings',
+            source: 'composite',
+            'source-layer': 'building',
+            filter: ['==', 'extrude', 'true'],
+            type: 'fill-extrusion',
+            minzoom: 15,
+            paint: {
+              'fill-extrusion-color': isDark ? '#1a1a1a' : '#aaa',
+              'fill-extrusion-height': [
+                'interpolate',
+                ['linear'],
+                ['zoom'],
+                15,
+                0,
+                15.05,
+                ['get', 'height']
+              ],
+              'fill-extrusion-base': [
+                'interpolate',
+                ['linear'],
+                ['zoom'],
+                15,
+                0,
+                15.05,
+                ['get', 'min_height']
+              ],
+              'fill-extrusion-opacity': 0.6
+            }
+          },
+          labelLayerId
+        );
+      }
+
+      // Markerlarni qayta qo'shish
+      Object.values(markersRef.current).forEach(marker => {
+        if (marker && mapRef.current) {
+          marker.addTo(mapRef.current);
+        }
+      });
     });
   }, [isDark]);
 

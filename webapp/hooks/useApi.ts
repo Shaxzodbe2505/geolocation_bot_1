@@ -71,11 +71,17 @@ export function useApi() {
   const loadAllLocations = async () => {
     try {
       const locations = await apiService.getAllLocations();
+      console.log('📍 API dan kelgan locations:', locations);
 
       // Current user va friends ni ajratish
       const userId = apiService.getUserId()?.toString();
+      console.log('👤 Current user ID:', userId);
+
       const currentUserData = locations.find((loc) => loc.id === userId);
       const friendsData = locations.filter((loc) => loc.id !== userId);
+
+      console.log('👤 Current user data:', currentUserData);
+      console.log('👥 Friends data:', friendsData);
 
       // Battery level olish (faqat current user uchun)
       const batteryLevel = await getBatteryLevel();
@@ -103,6 +109,7 @@ export function useApi() {
         return friend;
       });
 
+      console.log('✅ Friends with distance:', friendsWithDistance);
       useAppStore.setState({ users: friendsWithDistance });
     } catch (error) {
       console.error('Failed to load locations:', error);
@@ -137,12 +144,22 @@ export function useApi() {
     return () => clearInterval(interval);
   }, []);
 
-  // Avtomatik joylashuv kuzatuvi - foydalanuvchi harakati
+  // Avtomatik joylashuv kuzatuvi - FAQAT mobil qurilmalar uchun
   useEffect(() => {
     let watchId: number | null = null;
 
+    // Mobil qurilmani aniqlash
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
     const startWatching = () => {
+      // FAQAT mobil qurilmalarda location tracking
+      if (!isMobile) {
+        console.log('Desktop qurilma - location tracking o\'chirilgan');
+        return;
+      }
+
       if (navigator.geolocation) {
+        console.log('Mobil qurilma - location tracking yoqildi');
         // watchPosition - foydalanuvchi harakatlansa avtomatik yangilanadi
         watchId = navigator.geolocation.watchPosition(
           (position) => {

@@ -155,9 +155,19 @@ body {
 }
 
 /* Custom marker'lar uchun */
-.user-marker, .current-user-marker {
+.user-marker, .current-user-marker, .search-result-marker {
   background: transparent !important;
   border: none !important;
+  z-index: 10 !important;
+}
+
+/* Marker'larni 3D binolar ustidan ko'rsatish */
+.mapboxgl-marker {
+  z-index: 10 !important;
+}
+
+.mapboxgl-popup {
+  z-index: 11 !important;
 }
 
 .mapboxgl-popup-content {

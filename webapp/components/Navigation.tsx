@@ -1,14 +1,15 @@
 import { motion } from 'framer-motion';
-import { Compass, Bell, Route, LocateFixed } from 'lucide-react';
+import { Compass, Bell, Route, LocateFixed, Search } from 'lucide-react';
 import { useAppStore } from '../store';
 import { useApi } from '../hooks/useApi';
 
 interface TopBarProps {
   onOpenAlerts: () => void;
   onOpenSettings: () => void;
+  onOpenSearch: () => void;
 }
 
-export function TopBar({ onOpenAlerts, onOpenSettings }: TopBarProps) {
+export function TopBar({ onOpenAlerts, onOpenSettings, onOpenSearch }: TopBarProps) {
   const { alerts, currentUser, isDark } = useAppStore();
   const hasAlerts = alerts.length > 0;
 
@@ -54,6 +55,19 @@ export function TopBar({ onOpenAlerts, onOpenSettings }: TopBarProps) {
                 {alerts.length}
               </span>
             )}
+          </motion.button>
+
+          {/* Qidiruv */}
+          <motion.button
+            whileTap={{ scale: 0.95 }}
+            onClick={onOpenSearch}
+            className={`p-3 rounded-full shadow-lg border ${
+              isDark
+                ? 'bg-gray-800/90 backdrop-blur-xl text-gray-300 border-gray-700/50'
+                : 'bg-white/90 backdrop-blur-xl text-gray-600 border-white/50'
+            }`}
+          >
+            <Search className="w-6 h-6" />
           </motion.button>
         </div>
 
