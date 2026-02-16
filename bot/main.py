@@ -83,7 +83,8 @@ async def start_api_server(dp, bot):
     else:
         port = int(port_env)
 
-    logger.info(f"🔧 PORT environment variable: {port_env or 'YO\'Q'}")
+    port_status = port_env or "NONE"
+    logger.info(f"🔧 PORT environment variable: {port_status}")
     logger.info(f"🔧 Using port: {port}")
     logger.info(f"🔧 Binding to: 0.0.0.0:{port}")
 
@@ -97,7 +98,8 @@ async def start_api_server(dp, bot):
 
     logger.info(f"🌐 API server ishga tushdi: 0.0.0.0:{port}")
     logger.info(f"🔗 Webhook URL: {WEBHOOK_URL}")
-    logger.info(f"🔧 Railway Environment: {os.getenv('RAILWAY_ENVIRONMENT', 'YO\'Q')}")
+    railway_env = os.getenv('RAILWAY_ENVIRONMENT', 'NONE')
+    logger.info(f"🔧 Railway Environment: {railway_env}")
 
     # Webhook o'rnatish
     try:
