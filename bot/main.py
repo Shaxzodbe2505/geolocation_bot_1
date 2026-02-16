@@ -101,10 +101,28 @@ async def start_api_server(dp, bot):
 
     # Webhook o'rnatish
     try:
-        await bot.set_webhook(WEBHOOK_URL, allowed_updates=dp.resolve_used_update_types())
+        # Eski webhookni o'chirish (agar boshqa URL da bo'lsa)
+        await bot.delete_webhook(drop_pending_updates=False)
+        logger.info("🗑️ Eski webhook o'chirildi")
+
+        # Yangi webhook o'rnatish
+        await bot.set_webhook(
+            url=WEBHOOK_URL,
+            allowed_updates=dp.resolve_used_update_types(),
+            drop_pending_updates=False
+        )
+
+        # Tekshirish
+        webhook_info = await bot.get_webhook_info()
         logger.info("✅ Webhook o'rnatildi")
+        logger.info(f"📍 Webhook URL: {webhook_info.url}")
+        logger.info(f"📊 Pending updates: {webhook_info.pending_update_count}")
+
+        if webhook_info.last_error_message:
+            logger.warning(f"⚠️ Last webhook error: {webhook_info.last_error_message}")
     except Exception as e:
-        logger.error(f"❌ Webhook o'rnatishda xato: {e}")
+        logger.error(f"❌ Webhook o'rnatishda xato: {e}", exc_info=True)
+        raise  # Xato bo'lsa, bot ishga tushmasin
 
     return runner
 
