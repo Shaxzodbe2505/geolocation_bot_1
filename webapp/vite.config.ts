@@ -9,7 +9,10 @@ export default defineConfig({
   },
   define: {
     'import.meta.env.VITE_API_URL': JSON.stringify(
-      process.env.VITE_API_URL || 'http://localhost:8080/api'
+      process.env.VITE_API_URL || 'https://geolocationbot1-production.up.railway.app/api'
+    ),
+    'import.meta.env.VITE_MAPBOX_TOKEN': JSON.stringify(
+      process.env.VITE_MAPBOX_TOKEN || 'pk.eyJ1Ijoic2hheHpvZGJlIiwiYSI6ImNtbGc3YzBvazBhOXMzZHNoa2tsNmg0ZHAifQ.e2DU3BV89KzreGk0svTaQg'
     ),
   },
 });

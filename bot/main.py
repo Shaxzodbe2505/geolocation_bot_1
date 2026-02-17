@@ -8,7 +8,7 @@ from aiohttp import web
 
 import config
 from bot.database.redis_client import db
-from bot.handlers import start, location, friends, webapp, admin
+from bot.handlers import start, location, friends, webapp, admin, inline
 from bot.api import create_app
 
 # Logging sozlash
@@ -143,6 +143,7 @@ async def main():
     logger.info("✅ Redis bilan ulanish o'rnatildi")
 
     # Handlerlarni ro'yxatdan o'tkazish
+    dp.include_router(inline.router)  # Inline mode - birinchi
     dp.include_router(start.router)
     dp.include_router(location.router)
     dp.include_router(friends.router)
