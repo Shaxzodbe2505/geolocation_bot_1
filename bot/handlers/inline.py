@@ -57,8 +57,8 @@ async def inline_query_handler(inline_query: InlineQuery):
         return
 
     # Ro'yxatdan o'tgan foydalanuvchi uchun
-    # Mini App URL (BotFather da o'rnatilgan)
-    webapp_url = 'https://t.me/bilfriendbot/map'
+    # Mini App URL (BotFather da o'rnatilgan: BILBOT1)
+    webapp_url = 'https://t.me/bilfriendbot/BILBOT1'
 
     results = [
         InlineQueryResultArticle(
