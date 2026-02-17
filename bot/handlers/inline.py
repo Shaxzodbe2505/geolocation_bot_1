@@ -1,5 +1,5 @@
 from aiogram import Router, F
-from aiogram.types import InlineQuery, InlineQueryResultArticle, InputTextMessageContent, WebAppInfo
+from aiogram.types import InlineQuery, InlineQueryResultArticle, InputTextMessageContent
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 import config
@@ -33,6 +33,16 @@ async def inline_query_handler(inline_query: InlineQuery):
                         'Keyin inline rejimda ishlata olasiz!'
                     )
                 ),
+                reply_markup=InlineKeyboardMarkup(
+                    inline_keyboard=[
+                        [
+                            InlineKeyboardButton(
+                                text='🤖 Botni ochish',
+                                url='https://t.me/bilfriendbot'
+                            )
+                        ]
+                    ]
+                ),
                 thumbnail_url='https://cdn-icons-png.flaticon.com/512/1828/1828640.png'
             )
         ]
@@ -40,9 +50,7 @@ async def inline_query_handler(inline_query: InlineQuery):
         await inline_query.answer(results, cache_time=10, is_personal=True)
         return
 
-    # Ro'yxatdan o'tgan foydalanuvchi uchun - xaritani ochish
-    webapp_url = config.WEBAPP_URL
-
+    # Ro'yxatdan o'tgan foydalanuvchi uchun
     results = [
         InlineQueryResultArticle(
             id='open_map',
@@ -50,23 +58,18 @@ async def inline_query_handler(inline_query: InlineQuery):
             description=f'Do\'stlaringizni xaritada ko\'ring',
             input_message_content=InputTextMessageContent(
                 message_text=(
-                    f'🗺️ <b>{user.get("nickname")}</b> xaritani ochdi!\n\n'
+                    f'🗺️ <b>{user.get("nickname")}</b> do\'stlarini xaritada ko\'rmoqda!\n\n'
                     f'Siz ham do\'stlaringizni xaritada kuzatishni xohlaysizmi?\n'
-                    f'👇 Pastdagi tugmani bosing:'
-                )
+                    f'👇 Botga o\'ting va "🗺 Xaritani ochish" tugmasini bosing:'
+                ),
+                parse_mode='HTML'
             ),
             reply_markup=InlineKeyboardMarkup(
                 inline_keyboard=[
                     [
                         InlineKeyboardButton(
-                            text='🗺️ Xaritani ochish',
-                            web_app=WebAppInfo(url=webapp_url)
-                        )
-                    ],
-                    [
-                        InlineKeyboardButton(
-                            text='🤖 Botni ishlatish',
-                            url='https://t.me/bilfriendbot?start=inline'
+                            text='🤖 Botni ochish',
+                            url='https://t.me/bilfriendbot'
                         )
                     ]
                 ]
@@ -80,15 +83,17 @@ async def inline_query_handler(inline_query: InlineQuery):
             input_message_content=InputTextMessageContent(
                 message_text=(
                     f'📍 <b>{user.get("nickname")}</b> joylashuvini ulashmoqda!\n\n'
-                    f'Siz ham o\'z joylashuvingizni ulashing va xaritada ko\'ring:'
-                )
+                    f'Siz ham o\'z joylashuvingizni ulashing va xaritada ko\'ring.\n'
+                    f'Botga o\'ting va "📍 Joylashuv yuborish" tugmasini bosing:'
+                ),
+                parse_mode='HTML'
             ),
             reply_markup=InlineKeyboardMarkup(
                 inline_keyboard=[
                     [
                         InlineKeyboardButton(
-                            text='🗺️ Xaritani ochish',
-                            web_app=WebAppInfo(url=webapp_url)
+                            text='🤖 Botni ochish',
+                            url='https://t.me/bilfriendbot'
                         )
                     ]
                 ]
@@ -106,8 +111,9 @@ async def inline_query_handler(inline_query: InlineQuery):
                     f'• Do\'stlaringizni xaritada real vaqtda kuzatishingiz\n'
                     f'• O\'z joylashuvingizni ulashishingiz\n'
                     f'• Xavfsiz zonalar yaratishingiz mumkin!\n\n'
-                    f'👇 Botni ishlatish uchun:'
-                )
+                    f'👇 Botni boshlash uchun:'
+                ),
+                parse_mode='HTML'
             ),
             reply_markup=InlineKeyboardMarkup(
                 inline_keyboard=[
@@ -115,12 +121,6 @@ async def inline_query_handler(inline_query: InlineQuery):
                         InlineKeyboardButton(
                             text='🚀 Botni boshlash',
                             url=f'https://t.me/bilfriendbot?start={inline_query.from_user.id}'
-                        )
-                    ],
-                    [
-                        InlineKeyboardButton(
-                            text='🗺️ Xaritani ko\'rish',
-                            web_app=WebAppInfo(url=webapp_url)
                         )
                     ]
                 ]
