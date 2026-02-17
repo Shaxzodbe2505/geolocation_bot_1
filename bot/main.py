@@ -108,9 +108,12 @@ async def start_api_server(dp, bot):
         logger.info("🗑️ Eski webhook o'chirildi")
 
         # Yangi webhook o'rnatish
+        allowed_updates = dp.resolve_used_update_types()
+        logger.info(f"🔧 Allowed updates: {allowed_updates}")
+
         await bot.set_webhook(
             url=WEBHOOK_URL,
-            allowed_updates=dp.resolve_used_update_types(),
+            allowed_updates=allowed_updates,
             drop_pending_updates=False
         )
 
@@ -119,6 +122,7 @@ async def start_api_server(dp, bot):
         logger.info("✅ Webhook o'rnatildi")
         logger.info(f"📍 Webhook URL: {webhook_info.url}")
         logger.info(f"📊 Pending updates: {webhook_info.pending_update_count}")
+        logger.info(f"📋 Allowed updates list: {webhook_info.allowed_updates}")
 
         if webhook_info.last_error_message:
             logger.warning(f"⚠️ Last webhook error: {webhook_info.last_error_message}")
