@@ -1,11 +1,13 @@
 from aiogram import Router, F
 from aiogram.types import InlineQuery, InlineQueryResultArticle, InputTextMessageContent
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+import logging
 
 import config
 from bot.database.redis_client import db
 
 router = Router()
+logger = logging.getLogger(__name__)
 
 
 @router.inline_query()
@@ -13,8 +15,11 @@ async def inline_query_handler(inline_query: InlineQuery):
     """
     Inline mode handler - istalgan chatda @bilfriendbot yozganda
     """
+    logger.info(f"🔍 Inline query keldi: user={inline_query.from_user.id}, query='{inline_query.query}'")
+
     # Foydalanuvchi ro'yxatdan o'tganligini tekshirish
     user = await db.get_user(inline_query.from_user.id)
+    logger.info(f"👤 User topildi: {user is not None}")
 
     if not user:
         # Ro'yxatdan o'tmagan foydalanuvchi uchun
@@ -47,6 +52,7 @@ async def inline_query_handler(inline_query: InlineQuery):
             )
         ]
 
+        logger.info("⚠️ User ro'yxatdan o'tmagan, registration message yuborildi")
         await inline_query.answer(results, cache_time=10, is_personal=True)
         return
 
@@ -166,8 +172,13 @@ async def inline_query_handler(inline_query: InlineQuery):
         # Bo'sh query uchun barcha natijalarni ko'rsatish
         filtered_results = results
 
-    await inline_query.answer(
-        filtered_results,
-        cache_time=10,
-        is_personal=True
-    )
+    logger.info(f"✅ {len(filtered_results)} ta natija yuborilmoqda")
+    try:
+        await inline_query.answer(
+            filtered_results,
+            cache_time=10,
+            is_personal=True
+        )
+        logger.info("✅ Inline query muvaffaqiyatli yuborildi")
+    except Exception as e:
+        logger.error(f"❌ Inline query yuborishda xatolik: {e}", exc_info=True)
