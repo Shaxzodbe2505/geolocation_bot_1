@@ -115,11 +115,12 @@ async def inline_query_handler(inline_query: InlineQuery):
                     id=f'friend_{friend_id}_photo',
                     photo_url=photo_url,
                     thumbnail_url=photo_thumb,
-                    title=f'📍 {friend_nickname} - Rasm',
-                    description='Static xarita rasmi',
+                    title=f'📍 {friend_nickname}',
+                    description=f'🗺️ Streets xarita | {lat:.4f}, {lon:.4f}',
                     caption=(
-                        f'📍 <b>{friend_nickname}</b> joylashuvi\n\n'
-                        f'📌 {lat:.6f}, {lon:.6f}'
+                        f'📍 <b>{friend_nickname}</b> joylashuvi (Streets)\n\n'
+                        f'📌 Koordinatalar: {lat:.6f}, {lon:.6f}\n'
+                        f'🕐 Real-time location'
                     ),
                     parse_mode='HTML',
                     reply_markup=InlineKeyboardMarkup(
@@ -150,11 +151,12 @@ async def inline_query_handler(inline_query: InlineQuery):
                     id=f'friend_{friend_id}_gif',
                     photo_url=gif_url,
                     thumbnail_url=gif_thumb,
-                    title=f'🎬 {friend_nickname} - Satellite',
-                    description='Satellite xarita ko\'rinishi',
+                    title=f'🛰️ {friend_nickname}',
+                    description=f'🛰️ Satellite xarita | {lat:.4f}, {lon:.4f}',
                     caption=(
                         f'🛰️ <b>{friend_nickname}</b> joylashuvi (Satellite)\n\n'
-                        f'📌 {lat:.6f}, {lon:.6f}'
+                        f'📌 Koordinatalar: {lat:.6f}, {lon:.6f}\n'
+                        f'🕐 Real-time location'
                     ),
                     parse_mode='HTML',
                     reply_markup=InlineKeyboardMarkup(
