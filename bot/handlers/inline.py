@@ -60,89 +60,101 @@ async def inline_query_handler(inline_query: InlineQuery):
         return
 
     # Ro'yxatdan o'tgan foydalanuvchi uchun
-    # Mini App URL (BotFather da o'rnatilgan: BILBOT1)
-    webapp_url = 'https://t.me/bilfriendbot/BILBOT1'
-
-    # Foydalanuvchining oxirgi joylashuvini olish
-    location_data = user.get('location', {})
-    latitude = location_data.get('latitude')
-    longitude = location_data.get('longitude')
+    # Do'stlar ro'yxatini olish
+    user_friends = user.get('friends', [])
+    logger.info(f"👥 Do'stlar soni: {len(user_friends)}")
 
     results = []
 
-    # Agar joylashuv mavjud bo'lsa - to'g'ridan-to'g'ri xarita ko'rsatish
-    if latitude and longitude:
+    # Har bir do'st uchun inline result yaratish
+    for friend_id in user_friends:
+        friend = await db.get_user(friend_id)
+        if not friend:
+            continue
+
+        friend_nickname = friend.get('nickname', 'Unknown')
+        friend_location = friend.get('location', {})
+        lat = friend_location.get('latitude')
+        lon = friend_location.get('longitude')
+
+        if not lat or not lon:
+            # Joylashuv yo'q
+            results.append(
+                InlineQueryResultArticle(
+                    id=f'friend_{friend_id}_no_location',
+                    title=f'👤 {friend_nickname}',
+                    description='Joylashuv mavjud emas',
+                    input_message_content=InputTextMessageContent(
+                        message_text=f'👤 <b>{friend_nickname}</b>\n❌ Joylashuv hali yuborilmagan',
+                        parse_mode='HTML'
+                    ),
+                    thumbnail_url='https://cdn-icons-png.flaticon.com/512/1077/1077063.png'
+                )
+            )
+        else:
+            # Joylashuv mavjud - Location yuborish
+            results.append(
+                InlineQueryResultLocation(
+                    id=f'friend_{friend_id}_location',
+                    latitude=lat,
+                    longitude=lon,
+                    title=f'📍 {friend_nickname}',
+                    reply_markup=InlineKeyboardMarkup(
+                        inline_keyboard=[
+                            [
+                                InlineKeyboardButton(
+                                    text='🗺️ Xaritada ochish',
+                                    url='https://t.me/bilfriendbot/BILBOT1'
+                                )
+                            ]
+                        ]
+                    ),
+                    thumbnail_url='https://cdn-icons-png.flaticon.com/512/684/684908.png'
+                )
+            )
+
+    # Agar do'stlar yo'q bo'lsa
+    if not results:
         results.append(
-            InlineQueryResultLocation(
-                id='my_location',
-                latitude=latitude,
-                longitude=longitude,
-                title=f'📍 {user.get("nickname")} joylashuvi',
+            InlineQueryResultArticle(
+                id='no_friends',
+                title='👥 Do\'stlar topilmadi',
+                description='Avval do\'st qo\'shing',
+                input_message_content=InputTextMessageContent(
+                    message_text=(
+                        '👥 Sizda hali do\'stlar yo\'q!\n\n'
+                        'Do\'st qo\'shish uchun:\n'
+                        '1. Botga o\'ting\n'
+                        '2. "👥 Do\'stlarim" tugmasini bosing\n'
+                        '3. Do\'st qo\'shing'
+                    ),
+                    parse_mode='HTML'
+                ),
                 reply_markup=InlineKeyboardMarkup(
                     inline_keyboard=[
                         [
                             InlineKeyboardButton(
-                                text='🗺️ Barcha do\'stlarni xaritada ko\'rish',
-                                url=webapp_url
+                                text='🤖 Botni ochish',
+                                url='https://t.me/bilfriendbot'
                             )
                         ]
                     ]
                 ),
-                thumbnail_url='https://cdn-icons-png.flaticon.com/512/684/684908.png'
+                thumbnail_url='https://cdn-icons-png.flaticon.com/512/1077/1077114.png'
             )
         )
 
-    # Xarita ochish uchun variant
-    results.append(
-        InlineQueryResultArticle(
-            id='open_map',
-            title='🗺️ Barcha do\'stlarni xaritada ko\'rish',
-            description=f'Do\'stlaringizni real vaqtda kuzating',
-            input_message_content=InputTextMessageContent(
-                message_text=(
-                    f'🗺️ <b>{user.get("nickname")}</b> do\'stlarini xaritada kuzatmoqda!\n\n'
-                    f'Siz ham do\'stlaringizni real vaqtda kuzatmoqchimisiz?\n'
-                    f'👇 Pastdagi tugmani bosing:'
-                ),
-                parse_mode='HTML'
-            ),
-            reply_markup=InlineKeyboardMarkup(
-                inline_keyboard=[
-                    [
-                        InlineKeyboardButton(
-                            text='🗺️ Xaritani ochish',
-                            url=webapp_url
-                        )
-                    ]
-                ]
-            ),
-            thumbnail_url='https://cdn-icons-png.flaticon.com/512/854/854878.png'
-        )
-    )
-
-    # Query bo'yicha qidirish (agar biror narsa yozilgan bo'lsa)
+    # Query bo'yicha filter qilish
     query_text = inline_query.query.lower().strip()
-
     if query_text:
-        # Query bo'yicha filter qilish
-        filtered_results = []
-
-        if 'joy' in query_text or 'location' in query_text or 'men' in query_text:
-            # Faqat location natijasini ko'rsatish
-            if latitude and longitude:
-                filtered_results.append(results[0])
-            else:
-                filtered_results = results
-
-        elif 'xarita' in query_text or 'map' in query_text or 'dost' in query_text:
-            # Faqat xarita ochish natijasini ko'rsatish
-            filtered_results.append(results[-1])
-
-        else:
-            # Agar hech narsa topilmasa, barchasini ko'rsatish
+        # Do'st nomi bo'yicha qidirish
+        filtered_results = [
+            r for r in results
+            if query_text in r.title.lower()
+        ]
+        if not filtered_results:
             filtered_results = results
     else:
-        # Bo'sh query uchun barcha natijalarni ko'rsatish
         filtered_results = results
 
     logger.info(f"✅ {len(filtered_results)} ta natija yuborilmoqda")
