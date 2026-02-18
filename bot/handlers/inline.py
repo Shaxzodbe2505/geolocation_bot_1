@@ -1,7 +1,7 @@
 from aiogram import Router, F
 from aiogram.types import (
     InlineQuery, InlineQueryResultArticle, InlineQueryResultLocation,
-    InlineQueryResultPhoto, InlineQueryResultAnimation,
+    InlineQueryResultPhoto,
     InputTextMessageContent, InputLocationMessageContent
 )
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
