@@ -64,19 +64,24 @@ async def inline_query_handler(inline_query: InlineQuery):
     # Do'stlar ro'yxatini olish (Redis SET dan)
     user_friends = await db.get_friends(inline_query.from_user.id)
     logger.info(f"👥 Do'stlar soni: {len(user_friends)}")
+    logger.info(f"👥 Do'stlar ID lari: {user_friends}")
 
     results = []
 
     # Har bir do'st uchun 2 ta variant: Rasm va GIF
     for friend_id in user_friends:
+        logger.info(f"🔄 Processing friend: {friend_id}")
         friend = await db.get_user(friend_id)
         if not friend:
+            logger.warning(f"⚠️ Friend {friend_id} not found in database")
             continue
 
         friend_nickname = friend.get('nickname', 'Unknown')
+        logger.info(f"✅ Friend found: {friend_nickname} (ID: {friend_id})")
 
         # Joylashuvni Redis dan olish
         friend_location = await db.get_location(friend_id)
+        logger.info(f"📍 Location for {friend_nickname}: {friend_location is not None}")
 
         if not friend_location:
             # Joylashuv yo'q
