@@ -57,7 +57,7 @@ async def inline_query_handler(inline_query: InlineQuery):
         ]
 
         logger.info("⚠️ User ro'yxatdan o'tmagan, registration message yuborildi")
-        await inline_query.answer(results, cache_time=10, is_personal=True)
+        await inline_query.answer(results, cache_time=1, is_personal=True)
         return
 
     # Ro'yxatdan o'tgan foydalanuvchi uchun
@@ -217,7 +217,7 @@ async def inline_query_handler(inline_query: InlineQuery):
     try:
         await inline_query.answer(
             filtered_results,
-            cache_time=10,
+            cache_time=1,  # 1 sekund kesh - real-time yangilanish
             is_personal=True
         )
         logger.info("✅ Inline query muvaffaqiyatli yuborildi")
