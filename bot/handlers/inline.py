@@ -104,9 +104,11 @@ async def inline_query_handler(inline_query: InlineQuery):
             # Mapbox API token
             mapbox_token = 'pk.eyJ1Ijoic2hheHpvZGJlIiwiYSI6ImNtbGc3YzBvazBhOXMzZHNoa2tsNmg0ZHAifQ.e2DU3BV89KzreGk0svTaQg'
 
-            # 1. Rasm varianti - Static xarita rasmi (Katta o'lchamda)
-            photo_url = f'https://api.mapbox.com/styles/v1/mapbox/streets-v11/static/pin-l-marker+ff0000({lon},{lat})/{lon},{lat},14,0/600x400@2x?access_token={mapbox_token}'
-            photo_thumb = f'https://api.mapbox.com/styles/v1/mapbox/streets-v11/static/pin-s+ff0000({lon},{lat})/{lon},{lat},14,0/300x200?access_token={mapbox_token}'
+            # 1. Rasm varianti - Static xarita rasmi
+            photo_url = f'https://api.mapbox.com/styles/v1/mapbox/streets-v11/static/pin-l+ff0000({lon},{lat})/{lon},{lat},14/800x600?access_token={mapbox_token}'
+            photo_thumb = f'https://api.mapbox.com/styles/v1/mapbox/streets-v11/static/pin-s+ff0000({lon},{lat})/{lon},{lat},14/400x300?access_token={mapbox_token}'
+
+            logger.info(f"📸 Photo URL: {photo_url[:100]}...")
 
             results.append(
                 InlineQueryResultPhoto(
@@ -139,9 +141,9 @@ async def inline_query_handler(inline_query: InlineQuery):
                 )
             )
 
-            # 2. GIF varianti - Animated zoom-in xarita (hozircha static, keyinchalik GIF generator qo'shamiz)
-            gif_url = f'https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v11/static/pin-l-marker+ff0000({lon},{lat})/{lon},{lat},12,0,60/600x400@2x?access_token={mapbox_token}'
-            gif_thumb = f'https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/pin-s+ff0000({lon},{lat})/{lon},{lat},12,0/300x200?access_token={mapbox_token}'
+            # 2. GIF varianti - Satellite xarita
+            gif_url = f'https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v11/static/pin-l+ff0000({lon},{lat})/{lon},{lat},15/800x600?access_token={mapbox_token}'
+            gif_thumb = f'https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/pin-s+ff0000({lon},{lat})/{lon},{lat},15/400x300?access_token={mapbox_token}'
 
             results.append(
                 InlineQueryResultPhoto(
