@@ -1,6 +1,7 @@
 from aiogram import Router, F
 from aiogram.types import (
     InlineQuery, InlineQueryResultArticle, InlineQueryResultLocation,
+    InlineQueryResultPhoto, InlineQueryResultAnimation,
     InputTextMessageContent, InputLocationMessageContent
 )
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
@@ -95,71 +96,76 @@ async def inline_query_handler(inline_query: InlineQuery):
             lat = friend_location.get('latitude')
             lon = friend_location.get('longitude')
 
-            # 1. Rasm varianti - Static xarita rasmi
+            # Mapbox API token
+            mapbox_token = 'pk.eyJ1Ijoic2hheHpvZGJlIiwiYSI6ImNtbGc3YzBvazBhOXMzZHNoa2tsNmg0ZHAifQ.e2DU3BV89KzreGk0svTaQg'
+
+            # 1. Rasm varianti - Static xarita rasmi (Katta o'lchamda)
+            photo_url = f'https://api.mapbox.com/styles/v1/mapbox/streets-v11/static/pin-l-marker+ff0000({lon},{lat})/{lon},{lat},14,0/600x400@2x?access_token={mapbox_token}'
+            photo_thumb = f'https://api.mapbox.com/styles/v1/mapbox/streets-v11/static/pin-s+ff0000({lon},{lat})/{lon},{lat},14,0/300x200?access_token={mapbox_token}'
+
             results.append(
-                InlineQueryResultArticle(
+                InlineQueryResultPhoto(
                     id=f'friend_{friend_id}_photo',
+                    photo_url=photo_url,
+                    thumbnail_url=photo_thumb,
                     title=f'📍 {friend_nickname} - Rasm',
-                    description='Joylashuvni rasm sifatida yuborish',
-                    input_message_content=InputTextMessageContent(
-                        message_text=(
-                            f'📍 <b>{friend_nickname}</b> joylashuvi\n\n'
-                            f'📌 Koordinatalar: {lat:.6f}, {lon:.6f}\n'
-                            f'🗺️ Xaritada ko\'rish uchun pastdagi tugmani bosing'
-                        ),
-                        parse_mode='HTML'
+                    description='Static xarita rasmi',
+                    caption=(
+                        f'📍 <b>{friend_nickname}</b> joylashuvi\n\n'
+                        f'📌 {lat:.6f}, {lon:.6f}'
                     ),
+                    parse_mode='HTML',
                     reply_markup=InlineKeyboardMarkup(
                         inline_keyboard=[
                             [
                                 InlineKeyboardButton(
-                                    text='🗺️ Xaritada ochish',
+                                    text='🗺️ To\'liq xaritada ochish',
                                     url='https://t.me/bilfriendbot/BILBOT1'
                                 )
                             ],
                             [
                                 InlineKeyboardButton(
-                                    text='🌐 Google Maps',
+                                    text='🌐 Google Maps da ochish',
                                     url=f'https://www.google.com/maps?q={lat},{lon}'
                                 )
                             ]
                         ]
-                    ),
-                    thumbnail_url=f'https://api.mapbox.com/styles/v1/mapbox/streets-v11/static/pin-s+ff0000({lon},{lat})/{lon},{lat},14,0/300x200?access_token=pk.eyJ1Ijoic2hheHpvZGJlIiwiYSI6ImNtbGc3YzBvazBhOXMzZHNoa2tsNmg0ZHAifQ.e2DU3BV89KzreGk0svTaQg'
+                    )
                 )
             )
 
-            # 2. GIF varianti - Animated zoom-in xarita
+            # 2. GIF varianti - Animated zoom-in xarita (hozircha static, keyinchalik GIF generator qo'shamiz)
+            gif_url = f'https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v11/static/pin-l-marker+ff0000({lon},{lat})/{lon},{lat},12,0,60/600x400@2x?access_token={mapbox_token}'
+            gif_thumb = f'https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/pin-s+ff0000({lon},{lat})/{lon},{lat},12,0/300x200?access_token={mapbox_token}'
+
             results.append(
-                InlineQueryResultArticle(
+                InlineQueryResultPhoto(
                     id=f'friend_{friend_id}_gif',
-                    title=f'🎬 {friend_nickname} - GIF',
-                    description='Joylashuvni animatsiya bilan ko\'rsatish',
-                    input_message_content=InputTextMessageContent(
-                        message_text=(
-                            f'🎬 <b>{friend_nickname}</b> joylashuvi (Animatsiya)\n\n'
-                            f'📌 Koordinatalar: {lat:.6f}, {lon:.6f}\n'
-                            f'🗺️ Xaritada ko\'rish uchun pastdagi tugmani bosing'
-                        ),
-                        parse_mode='HTML'
+                    photo_url=gif_url,
+                    thumbnail_url=gif_thumb,
+                    title=f'🎬 {friend_nickname} - Satellite',
+                    description='Satellite xarita ko\'rinishi',
+                    caption=(
+                        f'🛰️ <b>{friend_nickname}</b> joylashuvi (Satellite)\n\n'
+                        f'📌 {lat:.6f}, {lon:.6f}'
                     ),
+                    parse_mode='HTML',
                     reply_markup=InlineKeyboardMarkup(
                         inline_keyboard=[
                             [
                                 InlineKeyboardButton(
-                                    text='🗺️ Xaritada ochish',
+                                    text='🗺️ To\'liq xaritada ochish',
                                     url='https://t.me/bilfriendbot/BILBOT1'
                                 )
                             ],
                             [
                                 InlineKeyboardButton(
-                                    text='🌐 Google Maps',
+                                    text='🌐 Google Maps da ochish',
                                     url=f'https://www.google.com/maps?q={lat},{lon}'
                                 )
                             ]
                         ]
-                    ),
-                    thumbnail_url=f'https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/pin-s+ff0000({lon},{lat})/{lon},{lat},12,0/300x200?access_token=pk.eyJ1Ijoic2hheHpvZGJlIiwiYSI6ImNtbGc3YzBvazBhOXMzZHNoa2tsNmg0ZHAifQ.e2DU3BV89KzreGk0svTaQg'
+                    )
                 )
             )
 
