@@ -60,24 +60,24 @@ async def inline_query_handler(inline_query: InlineQuery):
         return
 
     # Ro'yxatdan o'tgan foydalanuvchi uchun
-    # Do'stlar ro'yxatini olish
-    user_friends = user.get('friends', [])
+    # Do'stlar ro'yxatini olish (Redis SET dan)
+    user_friends = await db.get_friends(inline_query.from_user.id)
     logger.info(f"👥 Do'stlar soni: {len(user_friends)}")
 
     results = []
 
-    # Har bir do'st uchun inline result yaratish
+    # Har bir do'st uchun 2 ta variant: Rasm va GIF
     for friend_id in user_friends:
         friend = await db.get_user(friend_id)
         if not friend:
             continue
 
         friend_nickname = friend.get('nickname', 'Unknown')
-        friend_location = friend.get('location', {})
-        lat = friend_location.get('latitude')
-        lon = friend_location.get('longitude')
 
-        if not lat or not lon:
+        # Joylashuvni Redis dan olish
+        friend_location = await db.get_location(friend_id)
+
+        if not friend_location:
             # Joylashuv yo'q
             results.append(
                 InlineQueryResultArticle(
@@ -92,13 +92,23 @@ async def inline_query_handler(inline_query: InlineQuery):
                 )
             )
         else:
-            # Joylashuv mavjud - Location yuborish
+            lat = friend_location.get('latitude')
+            lon = friend_location.get('longitude')
+
+            # 1. Rasm varianti - Static xarita rasmi
             results.append(
-                InlineQueryResultLocation(
-                    id=f'friend_{friend_id}_location',
-                    latitude=lat,
-                    longitude=lon,
-                    title=f'📍 {friend_nickname}',
+                InlineQueryResultArticle(
+                    id=f'friend_{friend_id}_photo',
+                    title=f'📍 {friend_nickname} - Rasm',
+                    description='Joylashuvni rasm sifatida yuborish',
+                    input_message_content=InputTextMessageContent(
+                        message_text=(
+                            f'📍 <b>{friend_nickname}</b> joylashuvi\n\n'
+                            f'📌 Koordinatalar: {lat:.6f}, {lon:.6f}\n'
+                            f'🗺️ Xaritada ko\'rish uchun pastdagi tugmani bosing'
+                        ),
+                        parse_mode='HTML'
+                    ),
                     reply_markup=InlineKeyboardMarkup(
                         inline_keyboard=[
                             [
@@ -106,10 +116,50 @@ async def inline_query_handler(inline_query: InlineQuery):
                                     text='🗺️ Xaritada ochish',
                                     url='https://t.me/bilfriendbot/BILBOT1'
                                 )
+                            ],
+                            [
+                                InlineKeyboardButton(
+                                    text='🌐 Google Maps',
+                                    url=f'https://www.google.com/maps?q={lat},{lon}'
+                                )
                             ]
                         ]
                     ),
-                    thumbnail_url='https://cdn-icons-png.flaticon.com/512/684/684908.png'
+                    thumbnail_url=f'https://api.mapbox.com/styles/v1/mapbox/streets-v11/static/pin-s+ff0000({lon},{lat})/{lon},{lat},14,0/300x200?access_token=pk.eyJ1Ijoic2hheHpvZGJlIiwiYSI6ImNtbGc3YzBvazBhOXMzZHNoa2tsNmg0ZHAifQ.e2DU3BV89KzreGk0svTaQg'
+                )
+            )
+
+            # 2. GIF varianti - Animated zoom-in xarita
+            results.append(
+                InlineQueryResultArticle(
+                    id=f'friend_{friend_id}_gif',
+                    title=f'🎬 {friend_nickname} - GIF',
+                    description='Joylashuvni animatsiya bilan ko\'rsatish',
+                    input_message_content=InputTextMessageContent(
+                        message_text=(
+                            f'🎬 <b>{friend_nickname}</b> joylashuvi (Animatsiya)\n\n'
+                            f'📌 Koordinatalar: {lat:.6f}, {lon:.6f}\n'
+                            f'🗺️ Xaritada ko\'rish uchun pastdagi tugmani bosing'
+                        ),
+                        parse_mode='HTML'
+                    ),
+                    reply_markup=InlineKeyboardMarkup(
+                        inline_keyboard=[
+                            [
+                                InlineKeyboardButton(
+                                    text='🗺️ Xaritada ochish',
+                                    url='https://t.me/bilfriendbot/BILBOT1'
+                                )
+                            ],
+                            [
+                                InlineKeyboardButton(
+                                    text='🌐 Google Maps',
+                                    url=f'https://www.google.com/maps?q={lat},{lon}'
+                                )
+                            ]
+                        ]
+                    ),
+                    thumbnail_url=f'https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/pin-s+ff0000({lon},{lat})/{lon},{lat},12,0/300x200?access_token=pk.eyJ1Ijoic2hheHpvZGJlIiwiYSI6ImNtbGc3YzBvazBhOXMzZHNoa2tsNmg0ZHAifQ.e2DU3BV89KzreGk0svTaQg'
                 )
             )
 
